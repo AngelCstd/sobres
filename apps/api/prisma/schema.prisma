@@ -1,0 +1,225 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TipoCuenta {
+  efectivo
+  tarjeta
+  persona
+  ingreso
+  gasto
+  capital
+
+  @@map("tipo_cuenta")
+}
+
+enum ClaseTransaccion {
+  ingreso
+  gasto
+  transferencia
+  prestamo
+  cobro
+  deuda
+  pago_deuda
+  saldo_inicial
+  reversa
+  pago_dividido
+  devolucion
+  ajuste
+
+  @@map("clase_transaccion")
+}
+
+enum TipoSobre {
+  gasto
+  ahorro
+  por_repartir
+  pago_tarjeta
+
+  @@map("tipo_sobre")
+}
+
+enum ClasePresupuesto {
+  saldo_inicial
+  ingreso
+  asignacion
+  mover
+  gasto
+  tarjeta
+  pago_tarjeta
+  prestamo
+  cobro
+  deuda
+  pago_deuda
+  cierre
+  cobertura
+
+  @@map("clase_presupuesto")
+}
+
+model Perfil {
+  id                     String                  @id @db.Uuid
+  zonaHoraria            String                  @default("America/Mexico_City") @map("zona_horaria")
+  diaDePago              Int                     @default(1) @map("dia_de_pago") @db.SmallInt
+  creadoEn               DateTime                @default(now()) @map("creado_en") @db.Timestamptz(6)
+  cuentas                Cuenta[]
+  transacciones          Transaccion[]
+  movimientos            Movimiento[]
+  sobres                 Sobre[]
+  periodos               Periodo[]
+  movimientosPresupuesto MovimientoPresupuesto[]
+  reversasDeGrupo        ReversaDeGrupo[]
+
+  @@map("perfiles")
+}
+
+model Cuenta {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId     String       @map("usuario_id") @db.Uuid
+  nombre        String
+  tipo          TipoCuenta
+  moneda        String       @default("MXN") @db.Char(3)
+  esSistema     Boolean      @default(false) @map("es_sistema")
+  rolDeSistema  String?      @map("rol_de_sistema")
+  icono         String?
+  esInversion   Boolean      @default(false) @map("es_inversion")
+  oculta        Boolean      @default(false)
+  color         String?
+  diaDeCorte    Int?         @map("dia_de_corte") @db.SmallInt
+  diaLimite     Int?         @map("dia_limite") @db.SmallInt
+  archivadaEn   DateTime?    @map("archivada_en") @db.Timestamptz(6)
+  creadaEn      DateTime     @default(now()) @map("creada_en") @db.Timestamptz(6)
+  movimientos   Movimiento[]
+  pagoDeTarjeta Sobre?
+  usuario       Perfil       @relation(fields: [usuarioId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@map("cuentas")
+}
+
+model Transaccion {
+  id                     String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId              String                  @map("usuario_id") @db.Uuid
+  fecha                  DateTime                @db.Date
+  descripcion            String
+  notas                  String?
+  clase                  ClaseTransaccion
+  claveIdempotencia      String?                 @map("clave_idempotencia")
+  revierteId             String?                 @unique @map("revierte_id") @db.Uuid
+  periodoId              String                  @map("periodo_id") @db.Uuid
+  relacionadaId          String?                 @map("relacionada_id") @db.Uuid
+  corrigeId              String?                 @unique @map("corrige_id") @db.Uuid
+  creadaEn               DateTime                @default(now()) @map("creada_en") @db.Timestamptz(6)
+  revierte               Transaccion?            @relation("Reversa", fields: [revierteId], references: [id], onDelete: Restrict)
+  revertidaPor           Transaccion?            @relation("Reversa")
+  relacionada            Transaccion?            @relation("Devolucion", fields: [relacionadaId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  devoluciones           Transaccion[]           @relation("Devolucion")
+  corrige                Transaccion?            @relation("Correccion", fields: [corrigeId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  corregidaPor           Transaccion?            @relation("Correccion")
+  periodo                Periodo                 @relation(fields: [periodoId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  movimientos            Movimiento[]
+  movimientosPresupuesto MovimientoPresupuesto[]
+  usuario                Perfil                  @relation(fields: [usuarioId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([usuarioId, claveIdempotencia])
+  @@index([usuarioId, fecha])
+  @@index([periodoId])
+  @@index([relacionadaId])
+  @@map("transacciones")
+}
+
+model Movimiento {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId     String      @map("usuario_id") @db.Uuid
+  transaccionId String      @map("transaccion_id") @db.Uuid
+  cuentaId      String      @map("cuenta_id") @db.Uuid
+  montoCentavos BigInt      @map("monto_centavos")
+  notas         String?
+  parte         Int?        @db.SmallInt
+  transaccion   Transaccion @relation(fields: [transaccionId], references: [id], onDelete: Restrict)
+  cuenta        Cuenta      @relation(fields: [cuentaId], references: [id], onDelete: Restrict)
+  usuario       Perfil      @relation(fields: [usuarioId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([transaccionId])
+  @@index([usuarioId, cuentaId])
+  @@map("movimientos")
+}
+
+model Sobre {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId             String                  @map("usuario_id") @db.Uuid
+  nombre                String
+  tipo                  TipoSobre
+  montoObjetivoCentavos BigInt                  @default(0) @map("monto_objetivo_centavos")
+  cuentaTarjetaId       String?                 @unique @map("cuenta_tarjeta_id") @db.Uuid
+  icono                 String?
+  descripcion           String?
+  color                 String?
+  archivadoEn           DateTime?               @map("archivado_en") @db.Timestamptz(6)
+  creadoEn              DateTime                @default(now()) @map("creado_en") @db.Timestamptz(6)
+  cuentaTarjeta         Cuenta?                 @relation(fields: [cuentaTarjetaId], references: [id], onDelete: Restrict)
+  movimientos           MovimientoPresupuesto[]
+  usuario               Perfil                  @relation(fields: [usuarioId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@map("sobres")
+}
+
+model Periodo {
+  id            String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId     String                  @map("usuario_id") @db.Uuid
+  nombre        String
+  inicia        DateTime                @db.Date
+  termina       DateTime                @db.Date
+  cerradoEn     DateTime?               @map("cerrado_en") @db.Timestamptz(6)
+  creadoEn      DateTime                @default(now()) @map("creado_en") @db.Timestamptz(6)
+  movimientos   MovimientoPresupuesto[]
+  transacciones Transaccion[]
+  usuario       Perfil                  @relation(fields: [usuarioId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([usuarioId, inicia])
+  @@map("periodos")
+}
+
+model MovimientoPresupuesto {
+  id                String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId         String           @map("usuario_id") @db.Uuid
+  periodoId         String           @map("periodo_id") @db.Uuid
+  sobreId           String           @map("sobre_id") @db.Uuid
+  transaccionId     String?          @map("transaccion_id") @db.Uuid
+  grupoId           String           @map("grupo_id") @db.Uuid
+  montoCentavos     BigInt           @map("monto_centavos")
+  fecha             DateTime         @db.Date
+  clase             ClasePresupuesto
+  nota              String?
+  parte             Int?             @db.SmallInt
+  claveIdempotencia String?          @map("clave_idempotencia")
+  creadoEn          DateTime         @default(now()) @map("creado_en") @db.Timestamptz(6)
+  periodo           Periodo          @relation(fields: [periodoId], references: [id], onDelete: Restrict)
+  sobre             Sobre            @relation(fields: [sobreId], references: [id], onDelete: Restrict)
+  transaccion       Transaccion?     @relation(fields: [transaccionId], references: [id], onDelete: Restrict)
+  usuario           Perfil           @relation(fields: [usuarioId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([usuarioId, claveIdempotencia, sobreId])
+  @@index([usuarioId, sobreId, fecha])
+  @@index([periodoId])
+  @@index([transaccionId])
+  @@map("movimientos_presupuesto")
+}
+
+model ReversaDeGrupo {
+  grupoId        String   @id @map("grupo_id") @db.Uuid
+  reversaGrupoId String   @unique @map("reversa_grupo_id") @db.Uuid
+  usuarioId      String   @map("usuario_id") @db.Uuid
+  fecha          DateTime @db.Date
+  creadaEn       DateTime @default(now()) @map("creada_en") @db.Timestamptz(6)
+  usuario        Perfil   @relation(fields: [usuarioId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([usuarioId])
+  @@map("reversas_de_grupo")
+}

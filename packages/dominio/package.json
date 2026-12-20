@@ -1,0 +1,10 @@
+{
+  "name": "@presupuestos/dominio",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./dinero": "./src/dinero.ts",
+    "./categorias": "./src/categorias.ts"
+  }
+}
