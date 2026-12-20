@@ -3,8 +3,10 @@
 import { leerMonto } from '@presupuestos/dominio/dinero';
 import { useState } from 'react';
 import { montoCorto } from '@/compartido/formato/montos';
+import { Enlace } from '@/compartido/ui/atomos/enlace';
 import { GrupoDePastillas } from '@/compartido/ui/moleculas/grupo-de-pastillas';
 import { SelectorEnHoja } from '@/compartido/ui/moleculas/selector-en-hoja';
+import { RUTAS } from '@/funcionalidades/navegacion/servicios/rutas';
 import { nombreYDetalle } from '@/funcionalidades/registro/servicios/textos-del-registro';
 import { montoParaEditar } from '@/funcionalidades/sobres/servicios/guardar-sobres';
 import { errorDelOrigen } from '@/funcionalidades/sobres/servicios/opciones-de-sobres';
@@ -18,6 +20,7 @@ type PropiedadesDeTarjeta = {
   readonly estado: DatosDeTarjeta & { readonly pagoId: string | null };
   readonly datos: DatosRapidos;
   readonly alCerrar: () => void;
+  readonly conEnlace?: boolean;
 };
 
 export function HojaPagarTarjeta({ tarjeta, estado, datos, alCerrar }: PropiedadesDeTarjeta) {
@@ -70,7 +73,7 @@ export function HojaPagarTarjeta({ tarjeta, estado, datos, alCerrar }: Propiedad
   );
 }
 
-export function HojaApartarTarjeta({ tarjeta, estado, datos, alCerrar }: PropiedadesDeTarjeta) {
+export function HojaApartarTarjeta({ tarjeta, estado, datos, alCerrar, conEnlace = false }: PropiedadesDeTarjeta) {
   const falta = faltaPorApartar(estado);
   const [texto, setTexto] = useState(falta > 0n ? montoParaEditar(falta) : '');
   const [origenId, setOrigenId] = useState('');
@@ -103,6 +106,11 @@ export function HojaApartarTarjeta({ tarjeta, estado, datos, alCerrar }: Propied
       <p className="m-0 px-1 text-[13px] leading-snug text-tenue">
         Ya tienes <b>{montoCorto(estado.apartado)}</b> apartado: se aparta solo con cada gasto que haces con {tarjeta.nombre}.
       </p>
+      {conEnlace ? (
+        <Enlace href={RUTAS.cuenta(tarjeta.id)} variante="simple" className="self-center text-[13px] font-semibold underline underline-offset-2">
+          Ver tarjeta
+        </Enlace>
+      ) : null}
     </HojaRapida>
   );
 }

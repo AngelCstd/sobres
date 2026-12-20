@@ -95,10 +95,15 @@ export function rutasDeTransacciones(repos: Repositorios): Router {
   });
 
   router.post('/devoluciones', async (peticion, respuesta) => {
-    const { montoCentavos, ...datos } = esquemaDeDevolucion.parse(peticion.body);
+    const datos = esquemaDeDevolucion.parse(peticion.body);
     const resultado = await registrarDevolucion(repos, {
-      ...datos,
-      monto: montoCentavos,
+      transaccionId: datos.transaccionId,
+      sobreId: datos.sobreId,
+      categoriaId: datos.categoriaId,
+      monto: datos.montoCentavos,
+      fecha: datos.fecha,
+      descripcion: datos.descripcion,
+      notas: datos.notas,
       usuarioId: usuarioActual(respuesta),
       claveIdempotencia: claveDeIdempotencia(peticion),
     });

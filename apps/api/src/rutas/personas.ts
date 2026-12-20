@@ -7,7 +7,7 @@ import { cobrarPrestamo } from '../servicios/cobrar-prestamo.js';
 import type { PedidoConPersona } from '../servicios/con-persona.js';
 import { pagarDeuda } from '../servicios/pagar-deuda.js';
 import { pedirPrestado } from '../servicios/pedir-prestado.js';
-import { prestar } from '../servicios/prestar.js';
+import { type PedidoDePrestamo, prestar } from '../servicios/prestar.js';
 import { claveDeIdempotencia, descripcion, fechaDelMovimiento, id, montoEnCentavos, notas } from './esquemas.js';
 
 export const esquemaConPersona = z.object({
@@ -31,14 +31,29 @@ export const esquemaDePrestamo = z.object({
   notas,
 });
 
-export function pedidoDePrestamo(datos: z.infer<typeof esquemaDePrestamo>) {
-  const { montoCentavos, ...resto } = datos;
-  return { ...resto, monto: montoCentavos };
+type DatosDelPedido<P> = Omit<P, 'usuarioId' | 'claveIdempotencia' | 'corrige'>;
+
+export function pedidoDePrestamo(datos: z.infer<typeof esquemaDePrestamo>): DatosDelPedido<PedidoDePrestamo> {
+  return {
+    cuentaOrigenId: datos.cuentaOrigenId,
+    cuentaPersonaId: datos.cuentaPersonaId,
+    sobreOrigenId: datos.sobreOrigenId,
+    monto: datos.montoCentavos,
+    fecha: datos.fecha,
+    descripcion: datos.descripcion,
+    notas: datos.notas,
+  };
 }
 
-export function pedidoConPersona(datos: z.infer<typeof esquemaConPersona>) {
-  const { montoCentavos, ...resto } = datos;
-  return { ...resto, monto: montoCentavos };
+export function pedidoConPersona(datos: z.infer<typeof esquemaConPersona>): DatosDelPedido<PedidoConPersona> {
+  return {
+    cuentaEfectivoId: datos.cuentaEfectivoId,
+    cuentaPersonaId: datos.cuentaPersonaId,
+    monto: datos.montoCentavos,
+    fecha: datos.fecha,
+    descripcion: datos.descripcion,
+    notas: datos.notas,
+  };
 }
 
 type Servicio<P> = (repos: Repositorios, pedido: P) => Promise<Registro>;

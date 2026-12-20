@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Enlace } from '@/compartido/ui/atomos/enlace';
 import { IconoSobre, IconoTarjeta } from '@/compartido/ui/atomos/iconos';
 import { LeyendaDeAvance } from '@/compartido/ui/atomos/barra-de-avance';
@@ -24,7 +25,9 @@ function SinSobres() {
   );
 }
 
-export function ListaDeSobres({ pantalla }: { readonly pantalla: PantallaDeSobres }) {
+export const TEXTO_DE_LAS_TARJETAS = 'Lo que gastas con tarjeta se aparta solo. Lo demás que debes, apártalo aquí.';
+
+export function ListaDeSobres({ pantalla, tarjetas }: { readonly pantalla: PantallaDeSobres; readonly tarjetas?: ReactNode }) {
   return (
     <main className="flex min-h-dvh flex-col gap-5 px-5 pt-5 pb-28">
       <EncabezadoDeSobres />
@@ -71,23 +74,23 @@ export function ListaDeSobres({ pantalla }: { readonly pantalla: PantallaDeSobre
       )}
       {pantalla.tarjetas.length === 0 ? null : (
         <Seccion titulo="Para pagar tus tarjetas">
-          <p className="m-0 px-1 text-[13px] leading-snug text-tenue">
-            Cuando pagas con tarjeta, el monto se mueve solo aquí desde el sobre que elegiste. No se gasta de aquí.
-          </p>
-          <ListaBlanca>
-            {pantalla.tarjetas.map((tarjeta) => (
-              <li key={tarjeta.id} className="flex min-h-16 items-center gap-3 border-t border-fondo px-4 py-3 first:border-t-0">
-                <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pastilla bg-fondo">
-                  <IconoTarjeta tamano={18} />
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <b className="truncate text-[15px] font-semibold">{tarjeta.nombre}</b>
-                  <span className="text-[13px] text-tenue">{tarjeta.detalle}</span>
-                </span>
-                <span className="text-[15px] font-semibold whitespace-nowrap">{tarjeta.monto}</span>
-              </li>
-            ))}
-          </ListaBlanca>
+          <p className="m-0 px-1 text-[13px] leading-snug text-tenue">{TEXTO_DE_LAS_TARJETAS}</p>
+          {tarjetas ?? (
+            <ListaBlanca>
+              {pantalla.tarjetas.map((tarjeta) => (
+                <li key={tarjeta.id} className="flex min-h-16 items-center gap-3 border-t border-fondo px-4 py-3 first:border-t-0">
+                  <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pastilla bg-fondo">
+                    <IconoTarjeta tamano={18} />
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <b className="truncate text-[15px] font-semibold">{tarjeta.nombre}</b>
+                    <span className="text-[13px] text-tenue">{tarjeta.detalle}</span>
+                  </span>
+                  <span className="text-[15px] font-semibold whitespace-nowrap">{tarjeta.monto}</span>
+                </li>
+              ))}
+            </ListaBlanca>
+          )}
         </Seccion>
       )}
     </main>
