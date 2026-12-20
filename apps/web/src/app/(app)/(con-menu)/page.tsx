@@ -14,7 +14,7 @@ async function ContenidoDelInicio() {
   if (sesion === null) {
     return <ErrorDelInicio />;
   }
-  const enviar = clienteDeLaApi(sesion.token);
+  const enviar = clienteDeLaApi(sesion);
   if (await necesitaOnboarding(enviar)) {
     redirect(RUTA_DEL_ONBOARDING);
   }

@@ -1,6 +1,8 @@
 'use client';
 
 import { createContext, type ReactNode, use } from 'react';
+import type { CategoriaEnviada } from '@/funcionalidades/categorias/esquemas/categorias';
+import type { ResultadoDeCategoria } from '@/funcionalidades/categorias/servicios/categorias';
 import type { ResultadoDelRegistro } from '../servicios/resultado-del-registro';
 
 export type AccionesDelRegistro = {
@@ -11,6 +13,7 @@ export type AccionesDelRegistro = {
     tipo: 'persona' | 'ingreso',
   ) => Promise<{ readonly tipo: 'listo'; readonly id: string } | { readonly tipo: 'error'; readonly mensaje: string }>;
   readonly nuevaClave: () => string;
+  readonly crearCategoria?: (categoria: CategoriaEnviada) => Promise<ResultadoDeCategoria>;
 };
 
 const Contexto = createContext<AccionesDelRegistro | null>(null);

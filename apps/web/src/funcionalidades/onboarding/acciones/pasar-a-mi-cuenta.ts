@@ -14,5 +14,5 @@ export async function pasarAMiCuenta(demo: unknown, hechos: Hechos): Promise<Res
   if (sesion === null) {
     return { tipo: 'fallo', hechos, pendiente: 'Tu cuenta', mensaje: 'Tu sesión se cerró. Vuelve a entrar e inténtalo otra vez.' };
   }
-  return pasarDemo(lectura.data, clienteDeLaApi(sesion.token), hechos);
+  return pasarDemo(lectura.data, clienteDeLaApi(sesion), hechos);
 }

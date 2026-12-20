@@ -24,7 +24,7 @@ export async function registrarRapido(pedido: unknown, clave: string): Promise<R
   if (sesion === null) {
     return { tipo: 'error', mensaje: SESION_CERRADA };
   }
-  const respuesta = await clienteDeLaApi(sesion.token)({ metodo: 'POST', ruta, cuerpo: leido.data.cuerpo, clave });
+  const respuesta = await clienteDeLaApi(sesion)({ metodo: 'POST', ruta, cuerpo: leido.data.cuerpo, clave });
   if (!respuesta.ok) {
     return { tipo: 'error', mensaje: mensajeDelError(respuesta.codigo, respuesta.mensaje) };
   }

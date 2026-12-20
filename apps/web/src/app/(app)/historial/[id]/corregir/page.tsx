@@ -23,7 +23,7 @@ async function Contenido({ id }: { readonly id: string }) {
       </MarcoDeCaptura>
     );
   }
-  const enviar = clienteDeLaApi(sesion.token);
+  const enviar = clienteDeLaApi(sesion);
   const [movimiento, catalogo] = await Promise.all([leerMovimiento(enviar, id), leerCatalogo(enviar)]);
   if (movimiento.tipo === 'no_existe') {
     notFound();

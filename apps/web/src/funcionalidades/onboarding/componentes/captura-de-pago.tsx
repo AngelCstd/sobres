@@ -2,7 +2,7 @@
 
 import { AreaTocable } from '@/compartido/ui/atomos/area-tocable';
 import { formatearMonto, negar } from '@presupuestos/dominio/dinero';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Alerta } from '@/compartido/ui/atomos/alerta';
 import { Boton } from '@/compartido/ui/atomos/boton';
 import { IconoLapiz } from '@/compartido/ui/atomos/iconos';
@@ -41,6 +41,7 @@ type PropiedadesDeCaptura = {
   readonly guardando?: boolean;
   readonly validar?: (borrador: BorradorDePago) => readonly string[];
   readonly textoDeGuardar?: string;
+  readonly nuevaCategoria?: ((alCrear: (categoriaId: string) => void, alCerrar: () => void) => ReactNode) | undefined;
 };
 
 function describir(parte: ParteBorrador, catalogo: CatalogoDelPago, sola: boolean, conTarjeta: boolean): { readonly quien: string; readonly detalle: string } {
@@ -210,6 +211,7 @@ export function CapturaDePago(propiedades: PropiedadesDeCaptura) {
         <HojaDeParte
           modo={conGuia ? 'practica' : 'real'}
           conTarjeta={conTarjeta}
+          nuevaCategoria={propiedades.nuevaCategoria}
           parte={hoja.indice === null ? null : (borrador.partes[hoja.indice] ?? null)}
           catalogo={catalogo}
           loQueFalta={loQueQueda(borrador, hoja.indice)}

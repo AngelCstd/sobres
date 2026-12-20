@@ -20,7 +20,7 @@ export async function editarMiPeriodo(periodoId: string, cuerpo: unknown): Promi
   if (sesion === null) {
     return { tipo: 'error', mensaje: 'Tu sesión se cerró. Vuelve a entrar e inténtalo otra vez.' };
   }
-  const respuesta = await clienteDeLaApi(sesion.token)({ metodo: 'PATCH', ruta: `/periodos/${encodeURIComponent(periodoId)}`, cuerpo: leido.data });
+  const respuesta = await clienteDeLaApi(sesion)({ metodo: 'PATCH', ruta: `/periodos/${encodeURIComponent(periodoId)}`, cuerpo: leido.data });
   if (!respuesta.ok) {
     const conocido = respuesta.codigo === null ? undefined : MENSAJES_DE_EDICION[respuesta.codigo];
     return { tipo: 'error', mensaje: conocido ?? mensajeDelError(respuesta.codigo, respuesta.mensaje) };

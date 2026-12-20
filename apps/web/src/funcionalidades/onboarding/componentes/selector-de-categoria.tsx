@@ -11,17 +11,31 @@ type PropiedadesDeSelector = {
   readonly categorias: readonly CategoriaDemo[];
   readonly valor: string;
   readonly alCambiar: (categoriaId: string) => void;
+  readonly alPedirNueva?: (() => void) | undefined;
 };
 
-export function SelectorDeCategoria({ categorias, valor, alCambiar }: PropiedadesDeSelector) {
+function BotonDeNueva({ alPedirNueva }: { readonly alPedirNueva: () => void }) {
+  return (
+    <Boton variante="secundario" tamano="chico" onClick={alPedirNueva}>
+      + Nueva categoría
+    </Boton>
+  );
+}
+
+export function SelectorDeCategoria({ categorias, valor, alCambiar, alPedirNueva }: PropiedadesDeSelector) {
   const [todas, setTodas] = useState(false);
   const visibles = todas ? categorias : categorias.slice(0, VISIBLES);
 
   if (categorias.length === 0) {
-    return (
+    return alPedirNueva === undefined ? (
       <p className="m-0 rounded-control bg-aviso px-4 py-3 text-sm text-aviso-texto">
         Aún no tienes categorías. Te ayudan a ver en qué se va tu dinero; puedes crearlas después.
       </p>
+    ) : (
+      <div className="flex flex-col items-start gap-2 rounded-control bg-aviso px-4 py-3">
+        <p className="m-0 text-sm text-aviso-texto">Aún no tienes categorías. Te ayudan a ver en qué se va tu dinero.</p>
+        <BotonDeNueva alPedirNueva={alPedirNueva} />
+      </div>
     );
   }
   return (
@@ -54,6 +68,7 @@ export function SelectorDeCategoria({ categorias, valor, alCambiar }: Propiedade
             Ver todas ({categorias.length}) ›
           </Boton>
         )}
+        {alPedirNueva === undefined ? null : <BotonDeNueva alPedirNueva={alPedirNueva} />}
         {valor !== '' && (
           <Boton
             variante="fantasma"

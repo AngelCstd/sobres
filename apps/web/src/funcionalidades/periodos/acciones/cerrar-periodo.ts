@@ -24,7 +24,7 @@ export async function cerrarMiPeriodo(periodoId: string, cuerpo: unknown, clave:
   if (sesion === null) {
     return { tipo: 'error', mensaje: 'Tu sesión se cerró. Vuelve a entrar e inténtalo otra vez.', paso: null };
   }
-  const respuesta = await clienteDeLaApi(sesion.token)({ metodo: 'POST', ruta: `/periodos/${encodeURIComponent(periodoId)}/cierre`, cuerpo: leido.data, clave });
+  const respuesta = await clienteDeLaApi(sesion)({ metodo: 'POST', ruta: `/periodos/${encodeURIComponent(periodoId)}/cierre`, cuerpo: leido.data, clave });
   if (!respuesta.ok) {
     const conocido = respuesta.codigo === null ? undefined : MENSAJES_DEL_CIERRE[respuesta.codigo];
     return conocido === undefined ? { tipo: 'error', mensaje: mensajeDelError(respuesta.codigo, respuesta.mensaje), paso: null } : { tipo: 'error', ...conocido };

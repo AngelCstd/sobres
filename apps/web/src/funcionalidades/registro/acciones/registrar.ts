@@ -21,7 +21,7 @@ export async function registrar(pedido: unknown, clave: string): Promise<Resulta
   if (sesion === null) {
     return { tipo: 'error', mensaje: SESION_CERRADA };
   }
-  const enviar = clienteDeLaApi(sesion.token);
+  const enviar = clienteDeLaApi(sesion);
   const resultado = resultadoDelRegistro(await enviar({ metodo: 'POST', ruta: RUTA_DEL_REGISTRO[leido.data.tipo], cuerpo: leido.data.cuerpo, clave }));
   if (resultado.tipo === 'listo') {
     revalidatePath('/', 'layout');
@@ -36,7 +36,7 @@ export async function deshacer(transaccionId: string): Promise<ResultadoDeDeshac
   if (sesion === null) {
     return { tipo: 'error', mensaje: SESION_CERRADA };
   }
-  const enviar = clienteDeLaApi(sesion.token);
+  const enviar = clienteDeLaApi(sesion);
   const respuesta = await enviar({
     metodo: 'POST',
     ruta: `/transacciones/${encodeURIComponent(transaccionId)}/reversa`,
@@ -63,7 +63,7 @@ export async function crearCuenta(nombre: string, tipo: 'persona' | 'ingreso'): 
   if (sesion === null) {
     return { tipo: 'error', mensaje: SESION_CERRADA };
   }
-  const enviar = clienteDeLaApi(sesion.token);
+  const enviar = clienteDeLaApi(sesion);
   const respuesta = await enviar({ metodo: 'POST', ruta: '/cuentas', cuerpo: { ...leido.data, diaDeCorte: null, diaLimite: null } });
   if (!respuesta.ok) {
     return { tipo: 'error', mensaje: mensajeDelError(respuesta.codigo, respuesta.mensaje) };

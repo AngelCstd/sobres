@@ -9,7 +9,7 @@ import { leerSesion } from '@/servicios/supabase/sesion';
 
 async function Contenido({ filtro }: { readonly filtro: Filtro }) {
   const sesion = await leerSesion();
-  const lectura = sesion === null ? null : await leerPaginaDelHistorial(clienteDeLaApi(sesion.token), filtro, null);
+  const lectura = sesion === null ? null : await leerPaginaDelHistorial(clienteDeLaApi(sesion), filtro, null);
   if (lectura?.tipo !== 'listo') {
     return (
       <MarcoDelHistorial>

@@ -32,7 +32,7 @@ const esquemaDeMovimiento = z.object({ origenId: z.string().min(1), destinoId: z
 
 async function enviarConSesion() {
   const sesion = await leerSesion();
-  return sesion === null ? null : clienteDeLaApi(sesion.token);
+  return sesion === null ? null : clienteDeLaApi(sesion);
 }
 
 export async function asignar(asignaciones: unknown, clave: string): Promise<ResultadoDeSobres> {

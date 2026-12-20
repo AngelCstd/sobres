@@ -9,7 +9,7 @@ import { leerSesion } from '@/servicios/supabase/sesion';
 
 async function Contenido({ categoriaId }: { readonly categoriaId: string }) {
   const sesion = await leerSesion();
-  const lectura = sesion === null ? null : await leerCategoria(clienteDeLaApi(sesion.token), categoriaId);
+  const lectura = sesion === null ? null : await leerCategoria(clienteDeLaApi(sesion), categoriaId);
   if (lectura?.tipo === 'no_existe') {
     notFound();
   }

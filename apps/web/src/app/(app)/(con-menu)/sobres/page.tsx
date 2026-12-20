@@ -21,7 +21,7 @@ function Marco({ children }: { readonly children: React.ReactNode }) {
 
 async function Contenido() {
   const sesion = await leerSesion();
-  const enviar = sesion === null ? null : clienteDeLaApi(sesion.token);
+  const enviar = sesion === null ? null : clienteDeLaApi(sesion);
   const [lectura, datos] = enviar === null ? [null, null] : await Promise.all([leerSobres(enviar), leerDatosRapidos(enviar)]);
   if (lectura?.tipo !== 'listo') {
     return (

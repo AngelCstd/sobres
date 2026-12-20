@@ -27,7 +27,7 @@ export async function cargarMasMovimientos(filtro: unknown, cursor: string): Pro
   if (sesion === null) {
     return { tipo: 'error', mensaje: SESION_CERRADA };
   }
-  const lectura = await leerPaginaDelHistorial(clienteDeLaApi(sesion.token), leido.data, cursor);
+  const lectura = await leerPaginaDelHistorial(clienteDeLaApi(sesion), leido.data, cursor);
   return lectura.tipo === 'listo' ? { tipo: 'listo', pagina: lectura.datos } : { tipo: 'error', mensaje: mensajeDelError(null, null) };
 }
 
@@ -49,7 +49,7 @@ export async function corregirMovimiento(transaccionId: string, pedido: unknown,
   if (sesion === null) {
     return { tipo: 'error', mensaje: SESION_CERRADA };
   }
-  const enviar = clienteDeLaApi(sesion.token);
+  const enviar = clienteDeLaApi(sesion);
   const resultado = resultadoDelRegistro(
     await enviar({
       metodo: 'POST',

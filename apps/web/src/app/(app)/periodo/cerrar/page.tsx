@@ -13,7 +13,7 @@ const TITULO = 'Cerrar periodo';
 
 async function Contenido() {
   const sesion = await leerSesion();
-  const lectura = sesion === null ? null : await leerDatosDelCierre(clienteDeLaApi(sesion.token));
+  const lectura = sesion === null ? null : await leerDatosDelCierre(clienteDeLaApi(sesion));
   if (lectura?.tipo !== 'listo') {
     return (
       <MarcoDeCaptura titulo={TITULO}>

@@ -15,7 +15,7 @@ export async function crearMiPeriodo(periodo: unknown): Promise<ResultadoDeCrear
   if (sesion === null) {
     return { tipo: 'error', mensaje: 'Tu sesión se cerró. Vuelve a entrar e inténtalo otra vez.' };
   }
-  const resultado = await crearPeriodo(clienteDeLaApi(sesion.token), leido.data);
+  const resultado = await crearPeriodo(clienteDeLaApi(sesion), leido.data);
   if (resultado.tipo === 'listo') {
     revalidatePath('/', 'layout');
   }

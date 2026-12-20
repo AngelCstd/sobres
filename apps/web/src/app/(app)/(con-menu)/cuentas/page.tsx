@@ -8,7 +8,7 @@ import { leerSesion } from '@/servicios/supabase/sesion';
 
 async function Contenido() {
   const sesion = await leerSesion();
-  const lectura = sesion === null ? null : await leerCuentas(clienteDeLaApi(sesion.token));
+  const lectura = sesion === null ? null : await leerCuentas(clienteDeLaApi(sesion));
   if (lectura?.tipo !== 'listo') {
     return <ErrorDeCarga titulo="No pudimos cargar tus cuentas" />;
   }

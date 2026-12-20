@@ -20,7 +20,7 @@ function Marco({ children }: { readonly children: React.ReactNode }) {
 
 async function Contenido({ id }: { readonly id: string }) {
   const sesion = await leerSesion();
-  const lectura = sesion === null ? null : await leerMovimiento(clienteDeLaApi(sesion.token), id);
+  const lectura = sesion === null ? null : await leerMovimiento(clienteDeLaApi(sesion), id);
   if (lectura?.tipo === 'no_existe') {
     notFound();
   }

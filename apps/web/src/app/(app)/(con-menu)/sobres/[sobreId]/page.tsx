@@ -14,7 +14,7 @@ function Marco({ children }: { readonly children: React.ReactNode }) {
 
 async function Contenido({ sobreId }: { readonly sobreId: string }) {
   const sesion = await leerSesion();
-  const lectura = sesion === null ? null : await leerSobre(clienteDeLaApi(sesion.token), sobreId);
+  const lectura = sesion === null ? null : await leerSobre(clienteDeLaApi(sesion), sobreId);
   if (lectura?.tipo === 'no_existe') {
     notFound();
   }

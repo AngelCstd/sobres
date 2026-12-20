@@ -9,7 +9,7 @@ import { leerSesion } from '@/servicios/supabase/sesion';
 
 async function Contenido() {
   const sesion = await leerSesion();
-  const lectura = sesion === null ? null : await leerCategorias(clienteDeLaApi(sesion.token));
+  const lectura = sesion === null ? null : await leerCategorias(clienteDeLaApi(sesion));
   if (lectura?.tipo !== 'listo') {
     return <ErrorDeCarga titulo="No pudimos cargar tus categorías" />;
   }

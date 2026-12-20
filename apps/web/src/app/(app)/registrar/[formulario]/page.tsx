@@ -26,7 +26,7 @@ async function ContenidoDelRegistro({ formulario }: { readonly formulario: Formu
       </MarcoDeCaptura>
     );
   }
-  const lectura = await leerCatalogo(clienteDeLaApi(sesion.token));
+  const lectura = await leerCatalogo(clienteDeLaApi(sesion));
   if (lectura.tipo !== 'listo') {
     return (
       <MarcoDeCaptura titulo={titulo}>

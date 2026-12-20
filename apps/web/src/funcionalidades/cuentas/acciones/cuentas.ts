@@ -20,7 +20,7 @@ const DATOS_INVALIDOS = { tipo: 'error', mensaje: 'Algo de lo que escribiste no 
 
 async function conexion() {
   const sesion = await leerSesion();
-  return sesion === null ? null : clienteDeLaApi(sesion.token);
+  return sesion === null ? null : clienteDeLaApi(sesion);
 }
 
 function alTerminar<R extends { readonly tipo: string }>(resultado: R): R {

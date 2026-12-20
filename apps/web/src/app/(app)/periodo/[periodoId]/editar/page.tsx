@@ -13,7 +13,7 @@ const TITULO = 'Editar periodo';
 
 async function Contenido({ periodoId }: { readonly periodoId: string }) {
   const sesion = await leerSesion();
-  const lectura = sesion === null ? null : await leerResumenDelPeriodo(clienteDeLaApi(sesion.token), periodoId);
+  const lectura = sesion === null ? null : await leerResumenDelPeriodo(clienteDeLaApi(sesion), periodoId);
   if (lectura?.tipo === 'no_existe') {
     notFound();
   }

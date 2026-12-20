@@ -3,7 +3,7 @@
 import { Formulario } from '@/compartido/ui/atomos/formulario';
 import { CampoOculto } from '@/compartido/ui/atomos/campo-oculto';
 import { type Centavos, formatearMonto } from '@presupuestos/dominio/dinero';
-import { type SubmitEvent, useState } from 'react';
+import { type ReactNode, type SubmitEvent, useState } from 'react';
 import { Boton } from '@/compartido/ui/atomos/boton';
 import { AreaDeTexto } from '@/compartido/ui/moleculas/area-de-texto';
 import { CampoDeTexto } from '@/compartido/ui/moleculas/campo-de-texto';
@@ -57,6 +57,7 @@ type PropiedadesDeHoja = {
   readonly alCerrar: () => void;
   readonly modo?: keyof typeof TEXTOS;
   readonly conTarjeta?: boolean;
+  readonly nuevaCategoria?: ((alCrear: (categoriaId: string) => void, alCerrar: () => void) => ReactNode) | undefined;
 };
 
 function textoDelMonto(parte: ParteBorrador | null): string {
@@ -73,6 +74,8 @@ export function HojaDeParte(propiedades: PropiedadesDeHoja) {
   const persona = usePersonaElegida(catalogo.personas, parte?.tipo === 'prestamo' ? parte.personaId : '', propiedades.alAgregarPersona);
   const { personaId } = persona;
   const [errores, setErrores] = useState<ErroresDeCampos>({});
+  const [pidiendoCategoria, setPidiendoCategoria] = useState(false);
+  const { nuevaCategoria } = propiedades;
   const sobres = tipo === 'gasto' ? catalogo.sobresParaGastar : catalogo.sobresParaPrestar;
   const sinSobre = tipo === 'prestamo' && propiedades.conTarjeta === true;
 
@@ -147,7 +150,20 @@ export function HojaDeParte(propiedades: PropiedadesDeHoja) {
         ) : (
           <ListaDeOpciones leyenda={textos.sobre} nombre="sobre-visible" opciones={sobres} valor={sobreId} alCambiar={setSobreId} mensajeDeError={errores.sobreId} />
         )}
-        {tipo === 'gasto' && <SelectorDeCategoria categorias={catalogo.categorias} valor={categoriaId} alCambiar={setCategoriaId} />}
+        {tipo === 'gasto' && (
+          <SelectorDeCategoria
+            categorias={catalogo.categorias}
+            valor={categoriaId}
+            alCambiar={setCategoriaId}
+            alPedirNueva={
+              nuevaCategoria === undefined
+                ? undefined
+                : () => {
+                    setPidiendoCategoria(true);
+                  }
+            }
+          />
+        )}
         <AreaDeTexto
           etiqueta="Nota (opcional)"
           name="nota"
@@ -162,6 +178,17 @@ export function HojaDeParte(propiedades: PropiedadesDeHoja) {
           </Boton>
         )}
       </Formulario>
+      {pidiendoCategoria && nuevaCategoria !== undefined
+        ? nuevaCategoria(
+            (creada) => {
+              setCategoriaId(creada);
+              setPidiendoCategoria(false);
+            },
+            () => {
+              setPidiendoCategoria(false);
+            },
+          )
+        : null}
       {persona.pidiendo && (
         <HojaDeNuevaPersona nombresUsados={propiedades.nombresUsados} alAgregar={persona.agregarNueva} alCerrar={persona.cancelarNueva} />
       )}

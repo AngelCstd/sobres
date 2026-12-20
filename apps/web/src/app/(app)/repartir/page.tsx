@@ -9,7 +9,7 @@ import { leerSesion } from '@/servicios/supabase/sesion';
 
 async function Contenido() {
   const sesion = await leerSesion();
-  const lectura = sesion === null ? null : await leerSobres(clienteDeLaApi(sesion.token));
+  const lectura = sesion === null ? null : await leerSobres(clienteDeLaApi(sesion));
   if (lectura?.tipo !== 'listo') {
     return (
       <MarcoDeCaptura titulo="Repartir">

@@ -23,7 +23,7 @@ function Marco({ children }: { readonly children: React.ReactNode }) {
 
 async function Contenido({ cuentaId }: { readonly cuentaId: string }) {
   const sesion = await leerSesion();
-  const enviar = sesion === null ? null : clienteDeLaApi(sesion.token);
+  const enviar = sesion === null ? null : clienteDeLaApi(sesion);
   const [lectura, datos] = enviar === null ? [null, null] : await Promise.all([leerCuentaConMovimientos(enviar, cuentaId), leerDatosRapidos(enviar)]);
   if (lectura?.tipo === 'no_existe') {
     notFound();
