@@ -19,7 +19,7 @@ App de presupuestos con sobres y partida doble. El plan completo vive en el docu
   - `prisma/`: la única implementación que toca la base. Prisma, `pg` y `generated/` solo se importan aquí (y en `src/db/` para pruebas de reglas SQL); el lint lo bloquea en el resto.
   - `memoria/`: implementación en memoria para pruebas HTTP rápidas.
   - `contrato/`: pruebas que toda implementación debe pasar. Para cambiar de base se escribe otra carpeta junto a `prisma/` y se corre el mismo contrato.
-- `apps/api/src/arranque.ts`: arma la app con Prisma y JWKS de Supabase. Es el único archivo fuera de `repositorios/prisma` que puede importar Prisma. `servidor.ts` (dev) y `api/index.ts` (Vercel) lo usan.
+- `apps/api/src/arranque.ts`: arma la app con Prisma y JWKS de Supabase. Es el único archivo fuera de `repositorios/prisma` que puede importar Prisma. `servidor.ts` (dev) y `vercel.ts` (Vercel) lo usan. En Vercel, `apps/api/scripts/empaquetar-para-vercel.mjs` junta la API y `packages/dominio` en un solo archivo con esbuild (Build Output API), porque Vercel no compila el `.ts` de los paquetes del workspace.
 - La base solo la escribe la API. El rol `authenticated` de Supabase es de solo lectura (RLS por usuario); las reglas de dinero y presupuesto viven también en triggers.
 - `apps/web`: Next.js con App Router, solo para teléfono (en pantallas `md` o más grandes muestra un aviso). Estilo minimalista con los tokens de `src/app/globals.css`; el color se reserva para las categorías.
   - `src/compartido/ui/{atomos,moleculas,plantillas}`: diseño atómico. Un átomo no usa moléculas ni plantillas; una molécula no usa plantillas; ninguno importa de `funcionalidades` (lo bloquea el lint). Los organismos (formularios, listas) viven en la funcionalidad que los usa.
